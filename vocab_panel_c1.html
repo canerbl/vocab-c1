@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxford C1 Vocabulary — Caner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --paper:#f8f5ee;
+  --paper-2:#f1ece1;
+  --ink:#1a1814;
+  --ink-2:#3a3530;
+  --ink-3:#6b645a;
+  --ink-4:#9a8f80;
+  --line:#d9d2c2;
+  --line-2:#e8e2d2;
+  --accent:#7a3a92;
+  --accent-soft:#c5a3d5;
+  --c1:#7a3a92;
+  --gold:#b08a3e;
+}
+html,body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{max-width:920px;margin:0 auto;padding:32px 24px 80px}
+header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
+h1{font-family:'Fraunces',serif;font-size:42px;font-weight:500;letter-spacing:-1px;line-height:1}
+h1 em{font-style:italic;color:var(--accent);font-weight:400}
+.subtitle{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:2px;margin-top:8px}
+.stats{display:flex;gap:24px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:1.5px}
+.stats span b{color:var(--ink);font-weight:600}
+nav{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:32px;flex-wrap:wrap}
+nav button{flex:1;min-width:90px;background:none;border:none;padding:16px 12px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;letter-spacing:0.5px;color:var(--ink-3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase}
+nav button:hover{color:var(--ink)}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.controls{display:flex;gap:8px;align-items:center;margin-bottom:24px;flex-wrap:wrap}
+.search-input{flex:1;min-width:200px;background:var(--paper-2);border:1px solid var(--line);padding:8px 14px;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);outline:none;border-radius:0}
+.search-input:focus{border-color:var(--ink-3);background:var(--paper)}
+.range-info{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:1.5px;margin-left:auto}
+.view{display:none}
+.view.active{display:block}
+
+/* FLASHCARD */
+.flashcard-wrap{display:flex;flex-direction:column;align-items:center}
+.flashcard{width:100%;max-width:560px;min-height:340px;background:var(--paper-2);border:1px solid var(--line);padding:48px 40px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:all .2s;position:relative}
+.flashcard:hover{border-color:var(--ink-3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.06)}
+.flashcard .level{position:absolute;top:16px;right:20px;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;padding:3px 8px;border:1px solid var(--c1);color:var(--c1);border-radius:0}
+.flashcard .pos{position:absolute;top:16px;left:20px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-4);text-transform:uppercase;letter-spacing:1.5px;font-style:italic}
+.flashcard .word{font-family:'Fraunces',serif;font-size:56px;font-weight:400;letter-spacing:-1.5px;line-height:1.1;margin-bottom:8px}
+.flashcard .hint{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-4);text-transform:uppercase;letter-spacing:2px;margin-top:24px}
+.flashcard.flipped{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.flashcard.flipped .word{color:var(--paper);font-size:32px;margin-bottom:24px}
+.flashcard.flipped .pos,.flashcard.flipped .hint{color:rgba(248,245,238,0.6)}
+.flashcard.flipped .level{color:var(--paper);border-color:rgba(248,245,238,0.4)}
+.flashcard .defs{display:none;text-align:left;width:100%;max-width:440px}
+.flashcard.flipped .defs{display:block}
+.flashcard .def{font-family:'Fraunces',serif;font-size:18px;font-weight:300;line-height:1.5;color:var(--paper);margin-bottom:12px;font-style:italic}
+.flashcard .def::before{content:'— ';color:var(--accent-soft)}
+.flashcard .tr{font-family:'Inter',sans-serif;font-size:13px;color:var(--gold);margin-top:20px;padding-top:16px;border-top:1px solid rgba(248,245,238,0.2);text-align:left;letter-spacing:0.3px}
+.flashcard .tr::before{content:'TR · ';font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(248,245,238,0.5)}
+.fc-controls{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+.fc-btn{background:var(--paper);border:1px solid var(--line);padding:10px 20px;font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);cursor:pointer;font-weight:500;letter-spacing:0.3px;transition:all .15s;border-radius:0;display:flex;align-items:center;gap:8px}
+.fc-btn:hover{border-color:var(--ink);background:var(--paper-2)}
+.fc-btn .key{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-4);background:var(--paper-2);padding:2px 5px;text-transform:uppercase;letter-spacing:1px}
+.fc-btn.hard{color:var(--accent);border-color:var(--accent-soft)}
+.fc-progress{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);margin-top:20px;letter-spacing:1.5px;text-transform:uppercase}
+
+/* QUIZ */
+.quiz-card{max-width:600px;margin:0 auto;background:var(--paper-2);border:1px solid var(--line);padding:40px 32px}
+.quiz-q-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.quiz-question{font-family:'Fraunces',serif;font-size:36px;font-weight:400;letter-spacing:-0.5px;margin-bottom:8px}
+.quiz-pos{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:1.5px;font-style:italic;margin-bottom:32px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{background:var(--paper);border:1px solid var(--line);padding:14px 18px;text-align:left;font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;line-height:1.4}
+.quiz-option:hover:not(:disabled){border-color:var(--ink);background:var(--paper-2)}
+.quiz-option:disabled{cursor:default}
+.quiz-option .letter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-4);font-weight:600;background:var(--paper-2);padding:4px 8px;text-transform:uppercase;letter-spacing:1px;flex-shrink:0}
+.quiz-option.correct{background:#ede4f2;border-color:var(--c1);color:var(--c1)}
+.quiz-option.correct .letter{background:var(--c1);color:white}
+.quiz-option.wrong{background:#f5e6e1;border-color:#c8441f;color:#c8441f}
+.quiz-option.wrong .letter{background:#c8441f;color:white}
+.quiz-feedback{margin-top:24px;padding:16px;background:var(--paper);border-left:3px solid var(--accent);font-family:'Fraunces',serif;font-style:italic;font-size:15px;line-height:1.5;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback .tr-line{font-family:'Inter',sans-serif;font-style:normal;font-size:13px;color:var(--gold);margin-top:8px}
+.quiz-stats{display:flex;justify-content:space-between;margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:1.5px}
+.quiz-next{margin-top:20px;display:flex;justify-content:flex-end}
+
+/* BROWSE */
+.browse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--line)}
+.browse-item{background:var(--paper-2);padding:16px;cursor:pointer;transition:background .15s;position:relative}
+.browse-item:hover{background:var(--paper)}
+.browse-item .w{font-family:'Fraunces',serif;font-size:20px;font-weight:500;line-height:1.1;margin-bottom:4px}
+.browse-item .meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-4);text-transform:uppercase;letter-spacing:1.5px}
+.browse-item .meta .lvl{color:var(--c1);font-weight:600}
+.browse-item .def-preview{font-family:'Fraunces',serif;font-size:13px;color:var(--ink-2);margin-top:8px;font-style:italic;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.browse-item .tr-preview{font-family:'Inter',sans-serif;font-size:11px;color:var(--gold);margin-top:6px}
+.empty{text-align:center;padding:48px;color:var(--ink-4);font-family:'Fraunces',serif;font-style:italic}
+
+@media (max-width:600px){
+.app{padding:20px 16px 60px}
+h1{font-size:32px}
+.flashcard .word{font-size:42px}
+.quiz-question{font-size:28px}
+.flashcard{padding:36px 24px;min-height:300px}
+.quiz-card{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="title-row">
+<div>
+<h1>Oxford <em>C1</em> Set</h1>
+<div class="subtitle">Advanced Vocabulary · For Caner</div>
+</div>
+<div class="stats">
+<span>C1 WORDS · <b id="totalCount">0</b></span>
+</div>
+</div>
+</header>
+
+<nav>
+<button class="active" data-view="flashcard">Flashcards</button>
+<button data-view="quiz">Quiz</button>
+<button data-view="browse">Browse</button>
+</nav>
+
+<div class="controls">
+<input type="text" class="search-input" id="searchInput" placeholder="Search words..." style="display:none">
+<div class="range-info" id="rangeInfo">A — Z</div>
+</div>
+
+<div class="view active" id="flashcardView">
+<div class="flashcard-wrap">
+<div class="flashcard" id="flashcard" onclick="flipCard()">
+<span class="level" id="fcLevel">C1</span>
+<span class="pos" id="fcPos">noun</span>
+<div class="word" id="fcWord">—</div>
+<div class="hint" id="fcHint">CLICK OR PRESS SPACE TO REVEAL</div>
+<div class="defs" id="fcDefs"></div>
+</div>
+<div class="fc-controls">
+<button class="fc-btn" onclick="prevCard(event)">← <span class="key">←</span></button>
+<button class="fc-btn hard" onclick="markHard(event)">Hard <span class="key">H</span></button>
+<button class="fc-btn" onclick="nextCard(event)">Next → <span class="key">→</span></button>
+<button class="fc-btn" onclick="shuffleCards(event)">Shuffle <span class="key">S</span></button>
+</div>
+<div class="fc-progress" id="fcProgress">1 / 1</div>
+</div>
+</div>
+
+<div class="view" id="quizView">
+<div class="quiz-card">
+<div class="quiz-q-num" id="quizNum">QUESTION 1</div>
+<div class="quiz-question" id="quizWord">—</div>
+<div class="quiz-pos" id="quizPos">noun</div>
+<div class="quiz-options" id="quizOptions"></div>
+<div class="quiz-feedback" id="quizFeedback"></div>
+<div class="quiz-next" id="quizNextWrap" style="display:none">
+<button class="fc-btn" onclick="nextQuestion()">Continue → <span class="key">↵</span></button>
+</div>
+<div class="quiz-stats">
+<span>SCORE · <b id="quizScore">0/0</b></span>
+<span>STREAK · <b id="quizStreak">0</b></span>
+</div>
+</div>
+</div>
+
+<div class="view" id="browseView">
+<div class="browse-grid" id="browseGrid"></div>
+</div>
+
+</div>
+
+<script>
+const VOCAB = [
+{w:"abolish",p:"verb",l:"c1",en:["to officially end a law, system, or practice"],tr:"feshetmek, yürürlükten kaldırmak"},
+{w:"abortion",p:"noun",l:"c1",en:["a medical operation to end a pregnancy"],tr:"kürtaj"},
+{w:"absence",p:"noun",l:"c1",en:["the state of being away from a place","the lack of something"],tr:"yokluk, bulunmama"},
+{w:"absent",p:"adj",l:"c1",en:["not present in a place","(of a feeling) missing or lacking"],tr:"yok, mevcut olmayan"},
+{w:"absurd",p:"adj",l:"c1",en:["completely stupid or unreasonable; ridiculous"],tr:"saçma, absürt"},
+{w:"abundance",p:"noun",l:"c1",en:["a very large quantity of something"],tr:"bolluk, bereket"},
+{w:"abuse",p:"noun/verb",l:"c1",en:["cruel or violent treatment of someone","the wrong use of something"],tr:"istismar, suistimal etmek"},
+{w:"academy",p:"noun",l:"c1",en:["a school for specialist training","an official society for advancing art or science"],tr:"akademi"},
+{w:"accelerate",p:"verb",l:"c1",en:["to move faster","to make something happen sooner"],tr:"hızlanmak, hızlandırmak"},
+{w:"acceptance",p:"noun",l:"c1",en:["the act of agreeing to something","willingness to tolerate a situation"],tr:"kabul"},
+{w:"accessible",p:"adj",l:"c1",en:["easy to reach or enter","easy to understand or use"],tr:"erişilebilir"},
+{w:"accomplishment",p:"noun",l:"c1",en:["something successfully achieved","a skill that has been learned"],tr:"başarı, beceri"},
+{w:"accordingly",p:"adv",l:"c1",en:["in a way that is suitable","therefore; for that reason"],tr:"buna göre, dolayısıyla"},
+{w:"accountability",p:"noun",l:"c1",en:["being responsible for your actions and able to explain them"],tr:"hesap verebilirlik"},
+{w:"accountable",p:"adj",l:"c1",en:["responsible for what you do and able to give a reason for it"],tr:"hesap verebilir"},
+{w:"accumulate",p:"verb",l:"c1",en:["to gradually gather more and more of something over time"],tr:"biriktirmek, toplamak"},
+{w:"accusation",p:"noun",l:"c1",en:["a statement saying someone has done something wrong"],tr:"suçlama, itham"},
+{w:"accused",p:"noun",l:"c1",en:["a person charged with a crime in court"],tr:"sanık, zanlı"},
+{w:"acquisition",p:"noun",l:"c1",en:["the act of getting something, especially over time","something you have obtained"],tr:"edinim, satın alma"},
+{w:"acre",p:"noun",l:"c1",en:["a unit of land area equal to about 4,047 square metres"],tr:"akre, dönüm"},
+{w:"activist",p:"noun",l:"c1",en:["a person who works to bring political or social change"],tr:"aktivist, eylemci"},
+{w:"acute",p:"adj",l:"c1",en:["severe and intense","(illness) short but serious","very perceptive"],tr:"akut, keskin"},
+{w:"adaptation",p:"noun",l:"c1",en:["the process of changing to fit new conditions","a version of a work changed for another medium"],tr:"uyum, adaptasyon"},
+{w:"adhere",p:"verb",l:"c1",en:["to stick firmly to a surface","to follow a rule or belief closely"],tr:"yapışmak, bağlı kalmak"},
+{w:"adjacent",p:"adj",l:"c1",en:["next to, or very near something"],tr:"komşu, bitişik"},
+{w:"adjustment",p:"noun",l:"c1",en:["a small change made to improve something","getting used to a new situation"],tr:"ayarlama, düzeltme"},
+{w:"administer",p:"verb",l:"c1",en:["to manage or organize something","to give medicine or a test to someone"],tr:"yönetmek, uygulamak"},
+{w:"administrative",p:"adj",l:"c1",en:["connected with managing an organization or its affairs"],tr:"idari, yönetimsel"},
+{w:"administrator",p:"noun",l:"c1",en:["a person whose job is to manage an organization"],tr:"yönetici, idareci"},
+{w:"admission",p:"noun",l:"c1",en:["the act of accepting someone into a place or group","a statement that something is true"],tr:"kabul, itiraf"},
+{w:"adolescent",p:"noun",l:"c1",en:["a young person between childhood and adulthood"],tr:"ergen, genç"},
+{w:"adoption",p:"noun",l:"c1",en:["legally taking a child as your own","the choice to use something new"],tr:"evlat edinme, benimseme"},
+{w:"adverse",p:"adj",l:"c1",en:["negative and unpleasant; not helpful"],tr:"olumsuz, ters"},
+{w:"advocate",p:"verb/noun",l:"c1",en:["to publicly support an idea or plan","a person who supports a cause"],tr:"savunmak, savunucu"},
+{w:"aesthetic",p:"adj",l:"c1",en:["concerned with beauty or the appreciation of beauty"],tr:"estetik"},
+{w:"affection",p:"noun",l:"c1",en:["a feeling of liking or caring for someone"],tr:"sevgi, şefkat"},
+{w:"aftermath",p:"noun",l:"c1",en:["the period after an important or unpleasant event"],tr:"sonrası, akıbet"},
+{w:"aggression",p:"noun",l:"c1",en:["angry or violent feelings or behaviour","an unprovoked attack"],tr:"saldırganlık"},
+{w:"agricultural",p:"adj",l:"c1",en:["connected with farming"],tr:"tarımsal, zirai"},
+{w:"aide",p:"noun",l:"c1",en:["an assistant to an important person, especially in politics"],tr:"yardımcı, müşavir"},
+{w:"albeit",p:"conj",l:"c1",en:["although (formal; used to add a small piece of information)"],tr:"her ne kadar, olsa da"},
+{w:"alert",p:"verb/adj",l:"c1",en:["to warn someone about a danger","quick to notice things"],tr:"uyarmak, uyanık"},
+{w:"align",p:"verb",l:"c1",en:["to arrange things in a straight line","to support a particular group or idea"],tr:"hizalamak"},
+{w:"alignment",p:"noun",l:"c1",en:["arrangement in a straight line","agreement with or support for a group"],tr:"hizalama, uyum"},
+{w:"alike",p:"adv/adj",l:"c1",en:["very similar","in a similar way"],tr:"benzer, aynı şekilde"},
+{w:"allegation",p:"noun",l:"c1",en:["a claim that someone did something wrong, without proof"],tr:"iddia, suçlama"},
+{w:"allege",p:"verb",l:"c1",en:["to claim something is true without proof"],tr:"iddia etmek, ileri sürmek"},
+{w:"allegedly",p:"adv",l:"c1",en:["according to what people say, though not proven"],tr:"iddiaya göre, sözde"},
+{w:"alliance",p:"noun",l:"c1",en:["an agreement between countries or groups to work together"],tr:"ittifak, birlik"},
+{w:"allocate",p:"verb",l:"c1",en:["to officially give something for a particular purpose"],tr:"tahsis etmek, pay ayırmak"},
+{w:"allocation",p:"noun",l:"c1",en:["an amount of something given for a particular purpose"],tr:"tahsis, pay"},
+{w:"allowance",p:"noun",l:"c1",en:["money given regularly for a particular purpose","a permitted amount"],tr:"ödenek, harçlık"},
+{w:"ally",p:"noun",l:"c1",en:["a country or person that supports another, especially in war"],tr:"müttefik, dost"},
+{w:"amateur",p:"noun/adj",l:"c1",en:["a person who does something as a hobby, not as a profession"],tr:"amatör"},
+{w:"ambassador",p:"noun",l:"c1",en:["an official representing a country abroad"],tr:"büyükelçi"},
+{w:"amend",p:"verb",l:"c1",en:["to change a law, document, or statement slightly"],tr:"değiştirmek, düzeltmek"},
+{w:"amendment",p:"noun",l:"c1",en:["a small change made to a law or document"],tr:"değişiklik, tadilat"},
+{w:"amid",p:"prep",l:"c1",en:["in the middle of a situation or group"],tr:"arasında, ortasında"},
+{w:"analogy",p:"noun",l:"c1",en:["a comparison between two things to explain something"],tr:"benzetme, analoji"},
+{w:"anchor",p:"noun",l:"c1",en:["a heavy metal object dropped to hold a ship in place","a person who provides stability"],tr:"çapa, demir"},
+{w:"angel",p:"noun",l:"c1",en:["a spiritual being in some religions","a very kind person"],tr:"melek"},
+{w:"anonymous",p:"adj",l:"c1",en:["with a name that is unknown or not made public"],tr:"anonim, isimsiz"},
+{w:"applaud",p:"verb",l:"c1",en:["to clap hands to show approval","to express strong approval"],tr:"alkışlamak"},
+{w:"applicable",p:"adj",l:"c1",en:["relevant; able to be used in a situation"],tr:"uygulanabilir, geçerli"},
+{w:"appoint",p:"verb",l:"c1",en:["to officially choose someone for a position","to arrange a time or place"],tr:"atamak, tayin etmek"},
+{w:"appreciation",p:"noun",l:"c1",en:["understanding the value of something","gratitude; recognition of quality"],tr:"takdir, minnettarlık"},
+{w:"arbitrary",p:"adj",l:"c1",en:["based on chance or personal opinion, not reason","using power without limits"],tr:"keyfi, rastgele"},
+{w:"architectural",p:"adj",l:"c1",en:["related to building design"],tr:"mimari"},
+{w:"archive",p:"noun",l:"c1",en:["a collection of historical documents or records"],tr:"arşiv"},
+{w:"arena",p:"noun",l:"c1",en:["a large area for sports or entertainment","a field of activity"],tr:"arena, alan"},
+{w:"arguably",p:"adv",l:"c1",en:["it can be argued that; possibly"],tr:"tartışmasız, muhtemelen"},
+{w:"array",p:"noun",l:"c1",en:["a large group or collection of things","an impressive display"],tr:"dizi, çeşitlilik"},
+{w:"articulate",p:"verb",l:"c1",en:["to express ideas clearly in words","(adj) able to express oneself clearly"],tr:"açıkça ifade etmek"},
+{w:"aspiration",p:"noun",l:"c1",en:["a strong desire to achieve something important"],tr:"istek, özlem"},
+{w:"aspire",p:"verb",l:"c1",en:["to strongly desire to achieve something important"],tr:"arzulamak, can atmak"},
+{w:"assassination",p:"noun",l:"c1",en:["the murder of a famous or important person"],tr:"suikast"},
+{w:"assault",p:"noun/verb",l:"c1",en:["a violent attack on someone","a strong criticism"],tr:"saldırı"},
+{w:"assemble",p:"verb",l:"c1",en:["to gather people or things together","to fit the parts of something together"],tr:"toplamak, birleştirmek"},
+{w:"assembly",p:"noun",l:"c1",en:["a group of people gathered together","the fitting together of parts"],tr:"meclis, montaj"},
+{w:"assert",p:"verb",l:"c1",en:["to state firmly that something is true","to use your authority confidently"],tr:"iddia etmek, öne sürmek"},
+{w:"assertion",p:"noun",l:"c1",en:["a strong statement that something is true"],tr:"iddia"},
+{w:"assurance",p:"noun",l:"c1",en:["a confident promise","self-confidence"],tr:"güvence, teminat"},
+{w:"asylum",p:"noun",l:"c1",en:["protection given to someone who has left their country"],tr:"iltica, sığınma"},
+{w:"attain",p:"verb",l:"c1",en:["to succeed in achieving something after effort"],tr:"elde etmek, ulaşmak"},
+{w:"attendance",p:"noun",l:"c1",en:["the act of being present","the number of people present"],tr:"katılım, devam"},
+{w:"attorney",p:"noun",l:"c1",en:["a lawyer, especially in the US"],tr:"avukat"},
+{w:"attribute",p:"verb/noun",l:"c1",en:["to say that something is caused by or belongs to someone","a quality or feature"],tr:"atfetmek, özellik"},
+{w:"audit",p:"noun",l:"c1",en:["an official examination of financial records"],tr:"denetim"},
+{w:"authentic",p:"adj",l:"c1",en:["real and not copied; genuine","true to the original"],tr:"gerçek, özgün"},
+{w:"authorize",p:"verb",l:"c1",en:["to give official permission for something"],tr:"yetki vermek"},
+{w:"auto",p:"noun",l:"c1",en:["a car (informal; especially US)"],tr:"otomobil"},
+{w:"autonomy",p:"noun",l:"c1",en:["the right or ability to govern yourself or make your own decisions"],tr:"özerklik, bağımsızlık"},
+{w:"availability",p:"noun",l:"c1",en:["the fact that something can be used or obtained"],tr:"müsaitlik"},
+{w:"await",p:"verb",l:"c1",en:["to wait for something (formal)"],tr:"beklemek"},
+{w:"backdrop",p:"noun",l:"c1",en:["the situation in which something happens","a painted background on stage"],tr:"arka plan, zemin"},
+{w:"backing",p:"noun",l:"c1",en:["support; help, especially financial","material used as a support"],tr:"destek, arka"},
+{w:"backup",p:"noun",l:"c1",en:["extra help or support if needed","an extra copy of computer data"],tr:"yedek, destek"},
+{w:"bail",p:"noun",l:"c1",en:["money paid so a prisoner can be free before trial"],tr:"kefalet"},
+{w:"ballot",p:"noun",l:"c1",en:["the system of voting in secret","the process of voting"],tr:"oylama, oy pusulası"},
+{w:"banner",p:"noun",l:"c1",en:["a long piece of cloth with a message","an advertisement across a webpage"],tr:"afiş, pankart"},
+{w:"bare",p:"adj",l:"c1",en:["not covered by clothes","empty; without any extra things","just enough"],tr:"çıplak, boş"},
+{w:"barrel",p:"noun",l:"c1",en:["a large round container for liquids","the tube of a gun"],tr:"varil, namlu"},
+{w:"battlefield",p:"noun",l:"c1",en:["a place where a battle is or was fought"],tr:"savaş alanı"},
+{w:"beam",p:"noun",l:"c1",en:["a line of light","a long piece of wood or metal supporting a building"],tr:"ışın, kiriş"},
+{w:"beast",p:"noun",l:"c1",en:["an animal, especially a large one","a cruel person"],tr:"canavar, hayvan"},
+{w:"behalf",p:"noun",l:"c1",en:["for, or as the representative of, someone else"],tr:"adına, namına"},
+{w:"beloved",p:"adj",l:"c1",en:["very much loved"],tr:"sevgili"},
+{w:"bench",p:"noun",l:"c1",en:["a long seat for several people","a long work table"],tr:"bank, tezgah"},
+{w:"benchmark",p:"noun",l:"c1",en:["a standard used for comparing things"],tr:"ölçüt, referans"},
+{w:"beneath",p:"prep",l:"c1",en:["in or to a lower position than something; under"],tr:"altında"},
+{w:"beneficiary",p:"noun",l:"c1",en:["a person who gains from something, especially money or property"],tr:"hak sahibi"},
+{w:"betray",p:"verb",l:"c1",en:["to be disloyal to someone who trusts you","to reveal a secret unintentionally"],tr:"ihanet etmek"},
+{w:"bind",p:"verb",l:"c1",en:["to tie things together","to make someone agree by law or promise"],tr:"bağlamak, ciltlemek"},
+{w:"biography",p:"noun",l:"c1",en:["the story of a person's life written by another person"],tr:"biyografi"},
+{w:"bishop",p:"noun",l:"c1",en:["a senior priest in the Christian church","a chess piece"],tr:"piskopos"},
+{w:"bizarre",p:"adj",l:"c1",en:["very strange or unusual"],tr:"garip, tuhaf"},
+{w:"blade",p:"noun",l:"c1",en:["the flat cutting part of a knife or tool","a long thin leaf of grass"],tr:"bıçak ağzı, yaprak"},
+{w:"blast",p:"noun/verb",l:"c1",en:["a large explosion","a sudden strong movement of air"],tr:"patlama, şok"},
+{w:"bleed",p:"verb",l:"c1",en:["to lose blood from the body"],tr:"kanamak"},
+{w:"blend",p:"verb",l:"c1",en:["to mix things together","to combine in a pleasing way"],tr:"karıştırmak, harmanlamak"},
+{w:"bless",p:"verb",l:"c1",en:["to ask God to protect someone","to make holy"],tr:"kutsamak"},
+{w:"blessing",p:"noun",l:"c1",en:["God's protection and help","something good; an advantage","approval"],tr:"nimet, lütuf"},
+{w:"boast",p:"verb",l:"c1",en:["to talk too proudly about yourself","to have something to be proud of"],tr:"övünmek"},
+{w:"bonus",p:"noun",l:"c1",en:["extra money given as a reward","anything pleasant in addition"],tr:"ikramiye, bonus"},
+{w:"boom",p:"noun",l:"c1",en:["a sudden increase in activity or success","a deep loud sound"],tr:"patlama, artış"},
+{w:"bounce",p:"verb",l:"c1",en:["to spring back after hitting a surface","(of a cheque) to be returned"],tr:"zıplamak, sekmek"},
+{w:"boundary",p:"noun",l:"c1",en:["a real or imaginary line that marks the limits of an area"],tr:"sınır, hudut"},
+{w:"breach",p:"noun/verb",l:"c1",en:["an act of breaking a law or agreement","a gap or opening"],tr:"ihlal, gedik"},
+{w:"breakdown",p:"noun",l:"c1",en:["the failure of a machine","a collapse of health","an analysis in detail"],tr:"arıza, çöküntü"},
+{w:"breakthrough",p:"noun",l:"c1",en:["an important discovery or success after effort"],tr:"atılım, buluş"},
+{w:"breed",p:"verb/noun",l:"c1",en:["a type of animal","to keep animals for producing young"],tr:"cins, yetiştirmek"},
+{w:"broadband",p:"noun",l:"c1",en:["a fast internet connection that can carry much data"],tr:"geniş bant"},
+{w:"browser",p:"noun",l:"c1",en:["a software program used to look at websites"],tr:"tarayıcı"},
+{w:"brutal",p:"adj",l:"c1",en:["violent and cruel","direct and unpleasant"],tr:"vahşi, acımasız"},
+{w:"bulk",p:"noun",l:"c1",en:["the main part of something","a large size"],tr:"yığın, büyüklük"},
+{w:"burden",p:"noun",l:"c1",en:["a heavy load to carry","a difficult responsibility"],tr:"yük, külfet"},
+{w:"bureaucracy",p:"noun",l:"c1",en:["an official system with many complicated rules"],tr:"bürokrasi"},
+{w:"burial",p:"noun",l:"c1",en:["the act of putting a dead body into the ground"],tr:"defin, gömme"},
+{w:"burst",p:"verb",l:"c1",en:["to break open or apart suddenly"],tr:"patlamak"},
+{w:"cabinet",p:"noun",l:"c1",en:["a cupboard for storing things","a group of senior government officials"],tr:"dolap, bakanlar kurulu"},
+{w:"calculation",p:"noun",l:"c1",en:["the process of using mathematics to find an answer"],tr:"hesaplama"},
+{w:"canvas",p:"noun",l:"c1",en:["strong rough cloth used for tents and paintings","a painting on canvas"],tr:"tuval, kanvas"},
+{w:"capability",p:"noun",l:"c1",en:["the ability to do something"],tr:"yetenek, kabiliyet"},
+{w:"capitalism",p:"noun",l:"c1",en:["an economic system where private owners control trade and industry"],tr:"kapitalizm"},
+{w:"capitalist",p:"adj",l:"c1",en:["connected with capitalism; supporting capitalism"],tr:"kapitalist"},
+{w:"cargo",p:"noun",l:"c1",en:["goods carried by ship, plane, or truck"],tr:"kargo, yük"},
+{w:"carriage",p:"noun",l:"c1",en:["a vehicle with wheels pulled by horses","a railway passenger car"],tr:"araba, vagon"},
+{w:"carve",p:"verb",l:"c1",en:["to cut a material to make an object","to cut meat into slices"],tr:"oymak, kesmek"},
+{w:"casino",p:"noun",l:"c1",en:["a place where people play gambling games for money"],tr:"kumarhane"},
+{w:"casualty",p:"noun",l:"c1",en:["a person killed or injured in an accident or war"],tr:"kazazede, zayiat"},
+{w:"catalogue",p:"noun",l:"c1",en:["a book listing things for sale or in a collection"],tr:"katalog"},
+{w:"cater",p:"verb",l:"c1",en:["to provide food and drinks","to provide what is needed"],tr:"yemek sağlamak"},
+{w:"cattle",p:"noun",l:"c1",en:["cows and bulls kept on a farm"],tr:"sığır"},
+{w:"caution",p:"noun",l:"c1",en:["care taken to avoid danger","a warning"],tr:"dikkat, ihtiyat"},
+{w:"cautious",p:"adj",l:"c1",en:["careful to avoid problems or danger"],tr:"dikkatli, temkinli"},
+{w:"cease",p:"verb",l:"c1",en:["to stop happening or doing something (formal)"],tr:"durmak, son vermek"},
+{w:"cemetery",p:"noun",l:"c1",en:["a place where dead people are buried"],tr:"mezarlık"},
+{w:"chamber",p:"noun",l:"c1",en:["a hall used for formal meetings","an enclosed space"],tr:"oda, hazne"},
+{w:"chaos",p:"noun",l:"c1",en:["a state of complete confusion and disorder"],tr:"kaos, karmaşa"},
+{w:"characterize",p:"verb",l:"c1",en:["to describe the qualities of someone","to be typical of"],tr:"nitelendirmek"},
+{w:"charm",p:"noun",l:"c1",en:["the power to please and attract","a small object worn to bring luck"],tr:"cazibe, çekicilik"},
+{w:"chronic",p:"adj",l:"c1",en:["(illness) lasting for a long time","(problem) continuing for a long time"],tr:"kronik, müzmin"},
+{w:"chunk",p:"noun",l:"c1",en:["a thick piece of something","a large amount"],tr:"parça, yığın"},
+{w:"circulate",p:"verb",l:"c1",en:["to move around a system, like blood or air","to spread information"],tr:"dolaşmak"},
+{w:"circulation",p:"noun",l:"c1",en:["the movement of blood through the body","the passing of something from person to person"],tr:"dolaşım, tiraj"},
+{w:"citizenship",p:"noun",l:"c1",en:["being a citizen of a particular country"],tr:"vatandaşlık"},
+{w:"civic",p:"adj",l:"c1",en:["connected with a city or town","relating to the duties of citizens"],tr:"şehre ait, sivil"},
+{w:"civilian",p:"noun/adj",l:"c1",en:["a person not in the armed forces or police"],tr:"sivil"},
+{w:"clarity",p:"noun",l:"c1",en:["the quality of being clear and easy to understand"],tr:"netlik, açıklık"},
+{w:"clash",p:"noun",l:"c1",en:["a short fight or argument","(of colours) not to match"],tr:"çatışma"},
+{w:"classification",p:"noun",l:"c1",en:["the process of putting things into groups by type"],tr:"sınıflandırma"},
+{w:"cling",p:"verb",l:"c1",en:["to hold on tightly to something","to stay close emotionally"],tr:"tutunmak, yapışmak"},
+{w:"clinical",p:"adj",l:"c1",en:["connected with medical treatment","showing no emotion"],tr:"klinik, soğukkanlı"},
+{w:"closure",p:"noun",l:"c1",en:["the closing of a place permanently","a feeling that a difficult experience has ended"],tr:"kapanış"},
+{w:"cluster",p:"noun",l:"c1",en:["a group of similar things close together"],tr:"küme, öbek"},
+{w:"coalition",p:"noun",l:"c1",en:["a temporary union of groups, especially political parties"],tr:"koalisyon"},
+{w:"coastal",p:"adj",l:"c1",en:["connected with the coast"],tr:"kıyısal, sahil"},
+{w:"cocktail",p:"noun",l:"c1",en:["a mixed alcoholic drink","a mixture of different things"],tr:"kokteyl"},
+{w:"cognitive",p:"adj",l:"c1",en:["connected with mental processes of thinking and understanding"],tr:"bilişsel"},
+{w:"coincide",p:"verb",l:"c1",en:["to happen at the same time","to be the same or agree"],tr:"çakışmak, denk gelmek"},
+{w:"collaborate",p:"verb",l:"c1",en:["to work together with someone to produce something"],tr:"işbirliği yapmak"},
+{w:"collaboration",p:"noun",l:"c1",en:["the act of working together on a project"],tr:"işbirliği"},
+{w:"collective",p:"adj",l:"c1",en:["shared by or involving every member of a group"],tr:"ortak, kolektif"},
+{w:"collision",p:"noun",l:"c1",en:["an accident in which things hit each other","a serious disagreement"],tr:"çarpışma"},
+{w:"colonial",p:"adj",l:"c1",en:["relating to colonies ruled by another country"],tr:"sömürgeci"},
+{w:"columnist",p:"noun",l:"c1",en:["a journalist who writes a regular article for a newspaper"],tr:"köşe yazarı"},
+{w:"combat",p:"noun/verb",l:"c1",en:["fighting, especially in war","to try to stop something bad"],tr:"savaş, mücadele etmek"},
+{w:"commence",p:"verb",l:"c1",en:["to begin something (formal)"],tr:"başlamak"},
+{w:"commentary",p:"noun",l:"c1",en:["a description of an event as it happens","a written explanation"],tr:"yorum, şerh"},
+{w:"commentator",p:"noun",l:"c1",en:["a person who describes an event on TV or radio"],tr:"yorumcu, spiker"},
+{w:"commerce",p:"noun",l:"c1",en:["the buying and selling of things; trade"],tr:"ticaret"},
+{w:"commissioner",p:"noun",l:"c1",en:["a member of an official commission","a person in charge of a government department"],tr:"komisyon üyesi"},
+{w:"commodity",p:"noun",l:"c1",en:["a raw material or product that can be bought and sold"],tr:"emtia, mal"},
+{w:"communist",p:"adj",l:"c1",en:["supporting communism; a member of a communist party"],tr:"komünist"},
+{w:"companion",p:"noun",l:"c1",en:["a person who spends time with another","a thing that matches another"],tr:"arkadaş, yoldaş"},
+{w:"comparable",p:"adj",l:"c1",en:["similar in size, value, or importance"],tr:"kıyaslanabilir"},
+{w:"compassion",p:"noun",l:"c1",en:["a strong feeling of sympathy for people who suffer"],tr:"şefkat, merhamet"},
+{w:"compel",p:"verb",l:"c1",en:["to force someone to do something","to produce a strong feeling"],tr:"zorlamak"},
+{w:"compelling",p:"adj",l:"c1",en:["very interesting and demanding attention","forceful enough to convince"],tr:"zorlayıcı, inandırıcı"},
+{w:"compensate",p:"verb",l:"c1",en:["to pay someone for loss or injury","to balance out a bad effect"],tr:"tazmin etmek"},
+{w:"compensation",p:"noun",l:"c1",en:["money paid for loss or damage","something that makes up for something bad"],tr:"tazminat"},
+{w:"competence",p:"noun",l:"c1",en:["the ability to do something well"],tr:"yetkinlik, ehliyet"},
+{w:"competent",p:"adj",l:"c1",en:["having enough skill or knowledge"],tr:"yetkin, ehil"},
+{w:"compile",p:"verb",l:"c1",en:["to collect information and arrange it in a list or book"],tr:"derlemek, toplamak"},
+{w:"complement",p:"verb",l:"c1",en:["to make something more attractive or complete"],tr:"tamamlamak"},
+{w:"complexity",p:"noun",l:"c1",en:["the state of being hard to understand because of many parts"],tr:"karmaşıklık"},
+{w:"compliance",p:"noun",l:"c1",en:["the act of obeying a rule or law"],tr:"uyum, riayet"},
+{w:"complication",p:"noun",l:"c1",en:["something that makes a situation more difficult"],tr:"komplikasyon, zorluk"},
+{w:"comply",p:"verb",l:"c1",en:["to act according to a rule or request"],tr:"uymak, itaat etmek"},
+{w:"composition",p:"noun",l:"c1",en:["the parts that make up something","a piece of music or writing"],tr:"kompozisyon"},
+{w:"compromise",p:"noun/verb",l:"c1",en:["an agreement reached by each side giving up something"],tr:"uzlaşma, taviz"},
+{w:"compute",p:"verb",l:"c1",en:["to calculate using mathematics, especially with a computer"],tr:"hesaplamak"},
+{w:"conceal",p:"verb",l:"c1",en:["to hide something carefully"],tr:"gizlemek, saklamak"},
+{w:"concede",p:"verb",l:"c1",en:["to admit that something is true, often unwillingly","to allow someone to have something"],tr:"kabul etmek"},
+{w:"conceive",p:"verb",l:"c1",en:["to imagine or think of something","to become pregnant"],tr:"tasarlamak, gebe kalmak"},
+{w:"conception",p:"noun",l:"c1",en:["an idea or plan","the moment a woman becomes pregnant"],tr:"kavram, döllenme"},
+{w:"concession",p:"noun",l:"c1",en:["something allowed in order to end a disagreement","a right officially given"],tr:"taviz, imtiyaz"},
+{w:"condemn",p:"verb",l:"c1",en:["to say strongly that something is very bad","to give a legal punishment"],tr:"kınamak, mahkum etmek"},
+{w:"confer",p:"verb",l:"c1",en:["to discuss something with others before deciding","to officially give an honour"],tr:"görüşmek, vermek"},
+{w:"confession",p:"noun",l:"c1",en:["a statement admitting a crime or something wrong"],tr:"itiraf"},
+{w:"configuration",p:"noun",l:"c1",en:["the arrangement of parts of something","the way a computer is set up"],tr:"yapılandırma"},
+{w:"confine",p:"verb",l:"c1",en:["to keep someone or something within limits"],tr:"sınırlamak, hapsetmek"},
+{w:"confirmation",p:"noun",l:"c1",en:["a statement proving something is true"],tr:"onay, teyit"},
+{w:"confront",p:"verb",l:"c1",en:["to face a problem directly","to meet someone in a hostile way"],tr:"yüzleşmek, karşılaşmak"},
+{w:"confrontation",p:"noun",l:"c1",en:["a situation where people argue or fight"],tr:"yüzleşme, çatışma"},
+{w:"congratulate",p:"verb",l:"c1",en:["to tell someone you are pleased about their success"],tr:"tebrik etmek"},
+{w:"congregation",p:"noun",l:"c1",en:["people attending a church service","a gathering of people"],tr:"cemaat, topluluk"},
+{w:"congressional",p:"adj",l:"c1",en:["relating to the Congress of a country, especially the US"],tr:"kongreye ait"},
+{w:"conquer",p:"verb",l:"c1",en:["to take control of a land by force","to successfully deal with something"],tr:"fethetmek, yenmek"},
+{w:"conscience",p:"noun",l:"c1",en:["the inner sense of right and wrong"],tr:"vicdan"},
+{w:"consciousness",p:"noun",l:"c1",en:["awareness; being awake","understanding of something"],tr:"bilinç, şuur"},
+{w:"consecutive",p:"adj",l:"c1",en:["following one after another in order"],tr:"ardışık, art arda"},
+{w:"consensus",p:"noun",l:"c1",en:["general agreement among a group"],tr:"fikir birliği, uzlaşı"},
+{w:"consent",p:"noun/verb",l:"c1",en:["permission to do something","to agree to something"],tr:"rıza, onay"},
+{w:"conserve",p:"verb",l:"c1",en:["to protect from waste or harm","to use something carefully"],tr:"korumak"},
+{w:"consistency",p:"noun",l:"c1",en:["always behaving in the same way","the thickness of a liquid"],tr:"tutarlılık, kıvam"},
+{w:"consolidate",p:"verb",l:"c1",en:["to make stronger or more secure","to combine into one"],tr:"sağlamlaştırmak, birleştirmek"},
+{w:"constituency",p:"noun",l:"c1",en:["the voters in a particular area","a group of supporters"],tr:"seçim bölgesi"},
+{w:"constitute",p:"verb",l:"c1",en:["to be or be considered as something","to form or make up"],tr:"oluşturmak, teşkil etmek"},
+{w:"constitution",p:"noun",l:"c1",en:["the basic laws of a country","a person's physical condition"],tr:"anayasa"},
+{w:"constitutional",p:"adj",l:"c1",en:["connected with the constitution of a country"],tr:"anayasal"},
+{w:"constraint",p:"noun",l:"c1",en:["something that limits what you can do"],tr:"kısıtlama"},
+{w:"consultation",p:"noun",l:"c1",en:["a meeting to discuss something, especially with an expert"],tr:"danışma, istişare"},
+{w:"contemplate",p:"verb",l:"c1",en:["to think carefully about something for some time"],tr:"düşünmek, tasarlamak"},
+{w:"contempt",p:"noun",l:"c1",en:["a feeling that someone is not worthy of respect"],tr:"hor görme"},
+{w:"contend",p:"verb",l:"c1",en:["to compete to achieve something","to argue or claim"],tr:"yarışmak, iddia etmek"},
+{w:"contender",p:"noun",l:"c1",en:["a person competing for a title or prize"],tr:"yarışmacı, rakip"},
+{w:"contention",p:"noun",l:"c1",en:["a belief expressed in an argument","disagreement"],tr:"iddia, çekişme"},
+{w:"continually",p:"adv",l:"c1",en:["repeatedly, often with breaks"],tr:"sürekli olarak"},
+{w:"contractor",p:"noun",l:"c1",en:["a person or company hired to do a particular job"],tr:"müteahhit, yüklenici"},
+{w:"contradiction",p:"noun",l:"c1",en:["a difference between two statements so both cannot be true"],tr:"çelişki"},
+{w:"contrary",p:"adj",l:"c1",en:["opposite in nature or direction"],tr:"aksi, karşıt"},
+{w:"contributor",p:"noun",l:"c1",en:["a person who writes for a publication","a person who gives money"],tr:"katkıda bulunan"},
+{w:"conversion",p:"noun",l:"c1",en:["a change from one form or use to another"],tr:"dönüşüm"},
+{w:"convict",p:"verb",l:"c1",en:["to officially find someone guilty in court"],tr:"mahkum etmek"},
+{w:"conviction",p:"noun",l:"c1",en:["a strong belief","the fact of being found guilty of a crime"],tr:"inanç, mahkumiyet"},
+{w:"cooperate",p:"verb",l:"c1",en:["to work together for a common purpose","to help willingly"],tr:"işbirliği yapmak"},
+{w:"cooperative",p:"adj",l:"c1",en:["willing to help or work together","a business owned by its workers"],tr:"işbirlikçi, kooperatif"},
+{w:"coordinate",p:"verb",l:"c1",en:["to organize people or things to work together"],tr:"koordine etmek"},
+{w:"coordination",p:"noun",l:"c1",en:["the organization of activities to work well together"],tr:"koordinasyon"},
+{w:"coordinator",p:"noun",l:"c1",en:["a person who organizes activities"],tr:"koordinatör"},
+{w:"cop",p:"noun",l:"c1",en:["a police officer (informal)"],tr:"polis memuru"},
+{w:"copper",p:"noun",l:"c1",en:["a reddish-brown metal","a police officer (British informal)"],tr:"bakır"},
+{w:"copyright",p:"noun",l:"c1",en:["the legal right to be the only person to publish a work"],tr:"telif hakkı"},
+{w:"correction",p:"noun",l:"c1",en:["a change that makes something right"],tr:"düzeltme"},
+{w:"correlate",p:"verb",l:"c1",en:["if two things correlate, they are closely connected"],tr:"ilişkili olmak"},
+{w:"correlation",p:"noun",l:"c1",en:["a connection between two or more things"],tr:"korelasyon, bağıntı"},
+{w:"correspond",p:"verb",l:"c1",en:["to match or be equivalent to","to write letters to each other"],tr:"uygun olmak, yazışmak"},
+{w:"correspondence",p:"noun",l:"c1",en:["letters or emails between people","similarity or connection"],tr:"yazışma, uyum"},
+{w:"correspondent",p:"noun",l:"c1",en:["a journalist who reports from a particular area"],tr:"muhabir"},
+{w:"corresponding",p:"adj",l:"c1",en:["matching or connected with something"],tr:"karşılık gelen"},
+{w:"corrupt",p:"adj",l:"c1",en:["willing to use power dishonestly for personal gain","morally bad"],tr:"yozlaşmış, rüşvetçi"},
+{w:"corruption",p:"noun",l:"c1",en:["dishonest behaviour by people in power","moral decay"],tr:"yolsuzluk, bozulma"},
+{w:"costly",p:"adj",l:"c1",en:["expensive","causing a lot of loss or damage"],tr:"masraflı"},
+{w:"councillor",p:"noun",l:"c1",en:["a member of a local government council"],tr:"meclis üyesi"},
+{w:"counselling",p:"noun",l:"c1",en:["professional advice given to help with personal problems"],tr:"danışmanlık, terapi"},
+{w:"counsellor",p:"noun",l:"c1",en:["a person trained to give advice on personal problems"],tr:"danışman, terapist"},
+{w:"counterpart",p:"noun",l:"c1",en:["a person or thing with a similar position or function to another"],tr:"muadil, mevkidaş"},
+{w:"countless",p:"adj",l:"c1",en:["too many to count"],tr:"sayısız"},
+{w:"coup",p:"noun",l:"c1",en:["a sudden illegal takeover of government","a successful achievement"],tr:"darbe"},
+{w:"courtesy",p:"noun",l:"c1",en:["polite behaviour showing respect for others"],tr:"nezaket, kibarlık"},
+{w:"crawl",p:"verb",l:"c1",en:["to move on hands and knees","to move slowly"],tr:"emeklemek, sürünmek"},
+{w:"creator",p:"noun",l:"c1",en:["a person who makes or designs something"],tr:"yaratıcı"},
+{w:"credibility",p:"noun",l:"c1",en:["the quality of being trusted and believed"],tr:"güvenilirlik"},
+{w:"credible",p:"adj",l:"c1",en:["able to be believed; trustworthy"],tr:"inanılır"},
+{w:"creep",p:"verb",l:"c1",en:["to move slowly and quietly","to feel something strange on your skin"],tr:"sinsice yürümek"},
+{w:"critique",p:"noun",l:"c1",en:["a detailed analysis and assessment of something"],tr:"eleştiri, kritik"},
+{w:"crown",p:"noun",l:"c1",en:["a circular ornament worn on the head by a king or queen","the top of the head"],tr:"taç"},
+{w:"crude",p:"adj",l:"c1",en:["simple and rough; not yet refined","rude or offensive"],tr:"ham, kaba"},
+{w:"crush",p:"verb",l:"c1",en:["to press something so hard it breaks","to defeat completely"],tr:"ezmek"},
+{w:"crystal",p:"noun",l:"c1",en:["a clear transparent mineral","high-quality glass"],tr:"kristal, billur"},
+{w:"cult",p:"noun",l:"c1",en:["a small religious group with extreme beliefs","something very popular with a group"],tr:"tarikat, kült"},
+{w:"cultivate",p:"verb",l:"c1",en:["to prepare land for crops","to develop a relationship or skill"],tr:"yetiştirmek, geliştirmek"},
+{w:"curiosity",p:"noun",l:"c1",en:["a strong desire to know or learn","an unusual thing"],tr:"merak"},
+{w:"custody",p:"noun",l:"c1",en:["the legal right to care for a child","imprisonment"],tr:"velayet, gözaltı"},
+{w:"cynical",p:"adj",l:"c1",en:["believing people are selfish","not trusting others"],tr:"alaycı, kuşkucu"},
+{w:"debut",p:"noun",l:"c1",en:["the first public appearance"],tr:"ilk çıkış"},
+{w:"decisive",p:"adj",l:"c1",en:["able to decide quickly","deciding the result"],tr:"kararlı"},
+{w:"declaration",p:"noun",l:"c1",en:["an official announcement"],tr:"beyan"},
+{w:"dedicated",p:"adj",l:"c1",en:["giving a lot of time to something"],tr:"adanmış"},
+{w:"dedication",p:"noun",l:"c1",en:["giving all your effort"],tr:"adanmışlık"},
+{w:"deem",p:"verb",l:"c1",en:["to consider or judge in a particular way"],tr:"saymak"},
+{w:"defect",p:"noun",l:"c1",en:["a fault or problem"],tr:"kusur"},
+{w:"defensive",p:"adj",l:"c1",en:["used for protection"],tr:"savunmacı"},
+{w:"deficiency",p:"noun",l:"c1",en:["a lack of something necessary"],tr:"eksiklik"},
+{w:"deficit",p:"noun",l:"c1",en:["the amount less than needed"],tr:"açık"},
+{w:"defy",p:"verb",l:"c1",en:["to refuse to obey"],tr:"karşı gelmek"},
+{w:"delegate",p:"noun",l:"c1",en:["a person representing others"],tr:"delege"},
+{w:"delegation",p:"noun",l:"c1",en:["a group representing others"],tr:"heyet"},
+{w:"delicate",p:"adj",l:"c1",en:["easily broken","needing careful handling"],tr:"narin"},
+{w:"denial",p:"noun",l:"c1",en:["a statement that something is not true"],tr:"inkar"},
+{w:"dense",p:"adj",l:"c1",en:["closely packed","thick"],tr:"yoğun"},
+{w:"density",p:"noun",l:"c1",en:["the amount in a given space"],tr:"yoğunluk"},
+{w:"depict",p:"verb",l:"c1",en:["to show in a picture or describe"],tr:"tasvir etmek"},
+{w:"deploy",p:"verb",l:"c1",en:["to move soldiers into position"],tr:"konuşlandırmak"},
+{w:"deprive",p:"verb",l:"c1",en:["to stop someone having something important"],tr:"mahrum bırakmak"},
+{w:"designate",p:"verb",l:"c1",en:["to officially choose or assign"],tr:"belirlemek"},
+{w:"desirable",p:"adj",l:"c1",en:["worth having or wanting"],tr:"arzu edilen"},
+{w:"destructive",p:"adj",l:"c1",en:["causing great harm"],tr:"yıkıcı"},
+{w:"detain",p:"verb",l:"c1",en:["to keep someone, especially by police"],tr:"tutuklamak"},
+{w:"detection",p:"noun",l:"c1",en:["the discovery of something hidden"],tr:"tespit"},
+{w:"deteriorate",p:"verb",l:"c1",en:["to become worse in condition"],tr:"kötüleşmek"},
+{w:"devastate",p:"verb",l:"c1",en:["to destroy or seriously damage"],tr:"harap etmek"},
+{w:"devise",p:"verb",l:"c1",en:["to plan or invent"],tr:"tasarlamak"},
+{w:"diagnose",p:"verb",l:"c1",en:["to identify a disease"],tr:"teşhis koymak"},
+{w:"diagnosis",p:"noun",l:"c1",en:["the identification of a disease"],tr:"teşhis"},
+{w:"dictate",p:"verb",l:"c1",en:["to say words to be written"],tr:"dikte etmek"},
+{w:"dictator",p:"noun",l:"c1",en:["a ruler with total power"],tr:"diktatör"},
+{w:"differentiate",p:"verb",l:"c1",en:["to recognize differences"],tr:"ayırt etmek"},
+{w:"dignity",p:"noun",l:"c1",en:["the quality of being worthy of respect"],tr:"haysiyet"},
+{w:"dilemma",p:"noun",l:"c1",en:["a choice between difficult options"],tr:"ikilem"},
+{w:"dimension",p:"noun",l:"c1",en:["a measurement","an aspect"],tr:"boyut"},
+{w:"diminish",p:"verb",l:"c1",en:["to become smaller or less important"],tr:"azalmak"},
+{w:"diplomat",p:"noun",l:"c1",en:["an official representing their country"],tr:"diplomat"},
+{w:"diplomatic",p:"adj",l:"c1",en:["connected with diplomacy","tactful"],tr:"diplomatik"},
+{w:"directory",p:"noun",l:"c1",en:["a book listing names","a folder"],tr:"rehber"},
+{w:"disastrous",p:"adj",l:"c1",en:["very bad","causing great damage"],tr:"felaket"},
+{w:"disclose",p:"verb",l:"c1",en:["to make secret information public"],tr:"ifşa etmek"},
+{w:"discrimination",p:"noun",l:"c1",en:["unfair treatment based on group"],tr:"ayrımcılık"},
+{w:"dispose",p:"verb",l:"c1",en:["to get rid of something"],tr:"atmak"},
+{w:"dispute",p:"noun/verb",l:"c1",en:["an argument","to question"],tr:"anlaşmazlık"},
+{w:"disrupt",p:"verb",l:"c1",en:["to interrupt an activity"],tr:"aksatmak"},
+{w:"dissolve",p:"verb",l:"c1",en:["to mix into liquid","to officially end"],tr:"çözmek"},
+{w:"distinction",p:"noun",l:"c1",en:["a clear difference","special honour"],tr:"ayırım"},
+{w:"distinctive",p:"adj",l:"c1",en:["easy to recognize"],tr:"belirgin"},
+{w:"distress",p:"noun",l:"c1",en:["great pain or worry"],tr:"sıkıntı"},
+{w:"disturbing",p:"adj",l:"c1",en:["upsetting or worrying"],tr:"rahatsız edici"},
+{w:"divine",p:"adj",l:"c1",en:["connected with God","extremely good"],tr:"ilahi"},
+{w:"doctrine",p:"noun",l:"c1",en:["a set of beliefs"],tr:"doktrin"},
+{w:"domain",p:"noun",l:"c1",en:["an area of activity","a website address"],tr:"alan"},
+{w:"donor",p:"noun",l:"c1",en:["a person who gives money or organs"],tr:"bağışçı"},
+{w:"drown",p:"verb",l:"c1",en:["to die from being underwater"],tr:"boğulmak"},
+{w:"eager",p:"adj",l:"c1",en:["wanting very much to do something"],tr:"istekli"},
+{w:"earnings",p:"noun",l:"c1",en:["money earned from work"],tr:"kazanç"},
+{w:"ease",p:"noun/verb",l:"c1",en:["the state of being easy","to make easier"],tr:"kolaylık"},
+{w:"effectiveness",p:"noun",l:"c1",en:["the degree of being successful"],tr:"etkililik"},
+{w:"efficiency",p:"noun",l:"c1",en:["working well without waste"],tr:"verimlilik"},
+{w:"electoral",p:"adj",l:"c1",en:["connected with elections"],tr:"seçim"},
+{w:"elevate",p:"verb",l:"c1",en:["to raise to a higher level"],tr:"yükseltmek"},
+{w:"eligible",p:"adj",l:"c1",en:["having the right to do something"],tr:"uygun"},
+{w:"elite",p:"noun",l:"c1",en:["a small group of the most powerful"],tr:"elit"},
+{w:"embark",p:"verb",l:"c1",en:["to start a project","to go onto a ship"],tr:"girişmek"},
+{w:"embassy",p:"noun",l:"c1",en:["the building where ambassadors work"],tr:"büyükelçilik"},
+{w:"empirical",p:"adj",l:"c1",en:["based on observation"],tr:"deneysel"},
+{w:"empower",p:"verb",l:"c1",en:["to give someone power"],tr:"yetkilendirmek"},
+{w:"encompass",p:"verb",l:"c1",en:["to include a wide range"],tr:"kapsamak"},
+{w:"encouragement",p:"noun",l:"c1",en:["words that give support"],tr:"teşvik"},
+{w:"endless",p:"adj",l:"c1",en:["having no end"],tr:"sonsuz"},
+{w:"endorse",p:"verb",l:"c1",en:["to publicly support"],tr:"desteklemek"},
+{w:"endure",p:"verb",l:"c1",en:["to suffer","to last"],tr:"dayanmak"},
+{w:"enforce",p:"verb",l:"c1",en:["to make people obey a law"],tr:"uygulamak"},
+{w:"engagement",p:"noun",l:"c1",en:["agreement to marry","arrangement"],tr:"nişan"},
+{w:"enterprise",p:"noun",l:"c1",en:["a business","a large project"],tr:"girişim"},
+{w:"entity",p:"noun",l:"c1",en:["a separate unit"],tr:"varlık"},
+{w:"epidemic",p:"noun",l:"c1",en:["the rapid spread of a disease"],tr:"salgın"},
+{w:"equality",p:"noun",l:"c1",en:["the state of being equal"],tr:"eşitlik"},
+{w:"equation",p:"noun",l:"c1",en:["a mathematical statement"],tr:"denklem"},
+{w:"essence",p:"noun",l:"c1",en:["the most important quality"],tr:"öz"},
+{w:"establishment",p:"noun",l:"c1",en:["a business or institution"],tr:"kuruluş"},
+{w:"evoke",p:"verb",l:"c1",en:["to bring memories to mind"],tr:"çağrıştırmak"},
+{w:"exaggerate",p:"verb",l:"c1",en:["to make something seem bigger"],tr:"abartmak"},
+{w:"exceptional",p:"adj",l:"c1",en:["unusual and very good"],tr:"olağanüstü"},
+{w:"excess",p:"noun",l:"c1",en:["amount more than necessary"],tr:"fazlalık"},
+{w:"exclusive",p:"adj",l:"c1",en:["limited to a particular group"],tr:"özel"},
+{w:"exclusively",p:"adv",l:"c1",en:["only"],tr:"sadece"},
+{w:"execute",p:"verb",l:"c1",en:["to carry out a plan","to kill as punishment"],tr:"uygulamak"},
+{w:"execution",p:"noun",l:"c1",en:["the carrying out of a plan","killing"],tr:"uygulama"},
+{w:"exert",p:"verb",l:"c1",en:["to use power"],tr:"uygulamak"},
+{w:"expire",p:"verb",l:"c1",en:["to come to the end"],tr:"süresi dolmak"},
+{w:"explicit",p:"adj",l:"c1",en:["clearly stated"],tr:"açık"},
+{w:"explicitly",p:"adv",l:"c1",en:["in a clear way"],tr:"açıkça"},
+{w:"exploitation",p:"noun",l:"c1",en:["unfair use"],tr:"sömürü"},
+{w:"explosive",p:"adj",l:"c1",en:["likely to explode"],tr:"patlayıcı"},
+{w:"extremist",p:"noun",l:"c1",en:["a person with extreme views"],tr:"aşırılık yanlısı"},
+{w:"facilitate",p:"verb",l:"c1",en:["to make easier"],tr:"kolaylaştırmak"},
+{w:"fatal",p:"adj",l:"c1",en:["causing death"],tr:"ölümcül"},
+{w:"fate",p:"noun",l:"c1",en:["what will happen"],tr:"kader"},
+{w:"favourable",p:"adj",l:"c1",en:["showing approval"],tr:"olumlu"},
+{w:"feminist",p:"adj",l:"c1",en:["supporting women rights"],tr:"feminist"},
+{w:"fibre",p:"noun",l:"c1",en:["thin thread"],tr:"lif"},
+{w:"fierce",p:"adj",l:"c1",en:["violent","very strong"],tr:"sert"},
+{w:"filter",p:"noun/verb",l:"c1",en:["a device for removing materials"],tr:"filtre"},
+{w:"fine",p:"noun",l:"c1",en:["money paid as punishment"],tr:"para cezası"},
+{w:"flaw",p:"noun",l:"c1",en:["a fault"],tr:"kusur"},
+{w:"flee",p:"verb",l:"c1",en:["to run away"],tr:"kaçmak"},
+{w:"flexibility",p:"noun",l:"c1",en:["ability to change easily"],tr:"esneklik"},
+{w:"flourish",p:"verb",l:"c1",en:["to grow successfully"],tr:"gelişmek"},
+{w:"fluid",p:"noun",l:"c1",en:["a liquid"],tr:"sıvı"},
+{w:"foreigner",p:"noun",l:"c1",en:["a person from another country"],tr:"yabancı"},
+{w:"formula",p:"noun",l:"c1",en:["a mathematical rule"],tr:"formül"},
+{w:"formulate",p:"verb",l:"c1",en:["to create a plan"],tr:"formüle etmek"},
+{w:"foster",p:"verb",l:"c1",en:["to help develop"],tr:"teşvik etmek"},
+{w:"fragile",p:"adj",l:"c1",en:["easily broken"],tr:"kırılgan"},
+{w:"frankly",p:"adv",l:"c1",en:["honestly"],tr:"açıkçası"},
+{w:"frustrated",p:"adj",l:"c1",en:["feeling annoyed"],tr:"hayal kırıklığına uğramış"},
+{w:"frustrating",p:"adj",l:"c1",en:["making you feel annoyed"],tr:"sinir bozucu"},
+{w:"frustration",p:"noun",l:"c1",en:["the feeling of being annoyed"],tr:"hayal kırıklığı"},
+{w:"functional",p:"adj",l:"c1",en:["designed for practical use"],tr:"işlevsel"},
+{w:"funeral",p:"noun",l:"c1",en:["a ceremony for the dead"],tr:"cenaze töreni"},
+{w:"gambling",p:"noun",l:"c1",en:["games of chance for money"],tr:"kumar"},
+{w:"gathering",p:"noun",l:"c1",en:["a meeting of people"],tr:"toplanma"},
+{w:"gaze",p:"verb/noun",l:"c1",en:["to look steadily"],tr:"dik bakmak"},
+{w:"glance",p:"noun/verb",l:"c1",en:["a quick look"],tr:"göz atmak"},
+{w:"glimpse",p:"noun",l:"c1",en:["a brief look"],tr:"bir an görme"},
+{w:"glorious",p:"adj",l:"c1",en:["wonderful"],tr:"muhteşem"},
+{w:"glory",p:"noun",l:"c1",en:["great honour"],tr:"zafer"},
+{w:"governance",p:"noun",l:"c1",en:["controlling a country"],tr:"yönetim"},
+{w:"grace",p:"noun",l:"c1",en:["smooth movement"],tr:"zarafet"},
+{w:"grasp",p:"verb",l:"c1",en:["to hold firmly","to understand"],tr:"kavramak"},
+{w:"grave",p:"noun/adj",l:"c1",en:["burial place","serious"],tr:"mezar"},
+{w:"gravity",p:"noun",l:"c1",en:["force pulling down"],tr:"yerçekimi"},
+{w:"grief",p:"noun",l:"c1",en:["deep sadness"],tr:"keder"},
+{w:"guidance",p:"noun",l:"c1",en:["help and advice"],tr:"rehberlik"},
+{w:"guilt",p:"noun",l:"c1",en:["having done wrong"],tr:"suçluluk"},
+{w:"halt",p:"verb",l:"c1",en:["to stop"],tr:"durmak"},
+{w:"handful",p:"noun",l:"c1",en:["a small number"],tr:"avuç dolusu"},
+{w:"hardware",p:"noun",l:"c1",en:["computer parts"],tr:"donanım"},
+{w:"harmony",p:"noun",l:"c1",en:["pleasant combination"],tr:"uyum"},
+{w:"harsh",p:"adj",l:"c1",en:["unpleasant","strict"],tr:"sert"},
+{w:"harvest",p:"noun",l:"c1",en:["gathering of crops"],tr:"hasat"},
+{w:"hatred",p:"noun",l:"c1",en:["strong dislike"],tr:"nefret"},
+{w:"heritage",p:"noun",l:"c1",en:["traditions from the past"],tr:"miras"},
+{w:"hierarchy",p:"noun",l:"c1",en:["system arranged by rank"],tr:"hiyerarşi"},
+{w:"hint",p:"noun/verb",l:"c1",en:["a slight suggestion"],tr:"ipucu"},
+{w:"horizon",p:"noun",l:"c1",en:["line where sky meets land"],tr:"ufuk"},
+{w:"hostage",p:"noun",l:"c1",en:["a prisoner taken to force action"],tr:"rehine"},
+{w:"hostile",p:"adj",l:"c1",en:["very unfriendly"],tr:"düşmanca"},
+{w:"hostility",p:"noun",l:"c1",en:["strong opposition"],tr:"düşmanlık"},
+{w:"humanitarian",p:"adj",l:"c1",en:["concerned with helping people"],tr:"insani"},
+{w:"humanity",p:"noun",l:"c1",en:["people in general","kindness"],tr:"insanlık"},
+{w:"humble",p:"adj",l:"c1",en:["not thinking too highly of self"],tr:"alçakgönüllü"},
+{w:"identification",p:"noun",l:"c1",en:["act of recognizing"],tr:"kimlik tespiti"},
+{w:"ideological",p:"adj",l:"c1",en:["based on beliefs"],tr:"ideolojik"},
+{w:"ideology",p:"noun",l:"c1",en:["set of beliefs"],tr:"ideoloji"},
+{w:"ignorance",p:"noun",l:"c1",en:["lack of knowledge"],tr:"cehalet"},
+{w:"immense",p:"adj",l:"c1",en:["extremely large"],tr:"muazzam"},
+{w:"imminent",p:"adj",l:"c1",en:["likely to happen very soon"],tr:"yakında"},
+{w:"implementation",p:"noun",l:"c1",en:["putting into effect"],tr:"uygulama"},
+{w:"imprison",p:"verb",l:"c1",en:["to put in prison"],tr:"hapsetmek"},
+{w:"inability",p:"noun",l:"c1",en:["being unable"],tr:"yetersizlik"},
+{w:"inadequate",p:"adj",l:"c1",en:["not enough"],tr:"yetersiz"},
+{w:"inappropriate",p:"adj",l:"c1",en:["not suitable"],tr:"uygunsuz"},
+{w:"incur",p:"verb",l:"c1",en:["to experience something unpleasant"],tr:"maruz kalmak"},
+{w:"indigenous",p:"adj",l:"c1",en:["naturally existing in a place"],tr:"yerli"},
+{w:"inequality",p:"noun",l:"c1",en:["lack of equality"],tr:"eşitsizlik"},
+{w:"infant",p:"noun",l:"c1",en:["a baby"],tr:"bebek"},
+{w:"infect",p:"verb",l:"c1",en:["to give a disease"],tr:"bulaştırmak"},
+{w:"influential",p:"adj",l:"c1",en:["having a lot of effect"],tr:"etkili"},
+{w:"inherent",p:"adj",l:"c1",en:["naturally existing"],tr:"doğasında"},
+{w:"initiate",p:"verb",l:"c1",en:["to cause to begin"],tr:"başlatmak"},
+{w:"inspect",p:"verb",l:"c1",en:["to examine carefully"],tr:"incelemek"},
+{w:"inspection",p:"noun",l:"c1",en:["act of looking carefully"],tr:"inceleme"},
+{w:"inspiration",p:"noun",l:"c1",en:["something that gives ideas"],tr:"ilham"},
+{w:"instinct",p:"noun",l:"c1",en:["natural tendency"],tr:"içgüdü"},
+{w:"instruct",p:"verb",l:"c1",en:["to teach"],tr:"talimat vermek"},
+{w:"intact",p:"adj",l:"c1",en:["complete","not damaged"],tr:"sağlam"},
+{w:"integral",p:"adj",l:"c1",en:["essential"],tr:"ayrılmaz"},
+{w:"integration",p:"noun",l:"c1",en:["act of combining"],tr:"entegrasyon"},
+{w:"integrity",p:"noun",l:"c1",en:["being honest"],tr:"dürüstlük"},
+{w:"intensify",p:"verb",l:"c1",en:["to make stronger"],tr:"yoğunlaştırmak"},
+{w:"intensity",p:"noun",l:"c1",en:["strength of something"],tr:"yoğunluk"},
+{w:"intensive",p:"adj",l:"c1",en:["involving a lot of effort"],tr:"yoğun"},
+{w:"interactive",p:"adj",l:"c1",en:["allowing exchange"],tr:"etkileşimli"},
+{w:"interface",p:"noun",l:"c1",en:["connection between systems"],tr:"arayüz"},
+{w:"interfere",p:"verb",l:"c1",en:["to get involved unwanted"],tr:"karışmak"},
+{w:"interior",p:"adj/noun",l:"c1",en:["the inside"],tr:"iç"},
+{w:"intervene",p:"verb",l:"c1",en:["to become involved"],tr:"müdahale etmek"},
+{w:"intervention",p:"noun",l:"c1",en:["act of becoming involved"],tr:"müdahale"},
+{w:"intimate",p:"adj",l:"c1",en:["close and personal"],tr:"samimi"},
+{w:"investigator",p:"noun",l:"c1",en:["a person examining"],tr:"araştırmacı"},
+{w:"invisible",p:"adj",l:"c1",en:["unable to be seen"],tr:"görünmez"},
+{w:"involvement",p:"noun",l:"c1",en:["taking part"],tr:"katılım"},
+{w:"ironic",p:"adj",l:"c1",en:["opposite meaning"],tr:"ironik"},
+{w:"irony",p:"noun",l:"c1",en:["use of opposite words"],tr:"ironi"},
+{w:"irrelevant",p:"adj",l:"c1",en:["not connected"],tr:"alakasız"},
+{w:"judicial",p:"adj",l:"c1",en:["connected with courts"],tr:"yargısal"},
+{w:"jurisdiction",p:"noun",l:"c1",en:["authority of a court"],tr:"yargı yetkisi"},
+{w:"landlord",p:"noun",l:"c1",en:["owner who rents property"],tr:"ev sahibi"},
+{w:"landmark",p:"noun",l:"c1",en:["well-known building","important event"],tr:"simge"},
+{w:"large-scale",p:"adj",l:"c1",en:["involving large numbers"],tr:"büyük ölçekli"},
+{w:"latter",p:"adj",l:"c1",en:["second of two"],tr:"sonraki"},
+{w:"lawsuit",p:"noun",l:"c1",en:["claim brought to court"],tr:"dava"},
+{w:"leak",p:"verb/noun",l:"c1",en:["let liquid through","reveal info"],tr:"sızdırmak"},
+{w:"leap",p:"verb/noun",l:"c1",en:["to jump far","a big change"],tr:"sıçramak"},
+{w:"legacy",p:"noun",l:"c1",en:["money or property left"],tr:"miras"},
+{w:"legendary",p:"adj",l:"c1",en:["very famous"],tr:"efsanevi"},
+{w:"legislation",p:"noun",l:"c1",en:["laws"],tr:"yasa"},
+{w:"legitimate",p:"adj",l:"c1",en:["allowed by law"],tr:"meşru"},
+{w:"lengthy",p:"adj",l:"c1",en:["very long"],tr:"uzun"},
+{w:"liable",p:"adj",l:"c1",en:["legally responsible"],tr:"sorumlu"},
+{w:"liberal",p:"adj",l:"c1",en:["accepting different opinions"],tr:"liberal"},
+{w:"liberty",p:"noun",l:"c1",en:["state of being free"],tr:"özgürlük"},
+{w:"lifelong",p:"adj",l:"c1",en:["lasting all life"],tr:"ömür boyu"},
+{w:"likelihood",p:"noun",l:"c1",en:["chance of happening"],tr:"olasılık"},
+{w:"linear",p:"adj",l:"c1",en:["straight line"],tr:"doğrusal"},
+{w:"logic",p:"noun",l:"c1",en:["reasonable thinking"],tr:"mantık"},
+{w:"maintenance",p:"noun",l:"c1",en:["keeping in good condition"],tr:"bakım"},
+{w:"mandatory",p:"adj",l:"c1",en:["required by law"],tr:"zorunlu"},
+{w:"mature",p:"adj",l:"c1",en:["fully grown","sensible"],tr:"olgun"},
+{w:"meaningful",p:"adj",l:"c1",en:["having important purpose"],tr:"anlamlı"},
+{w:"merely",p:"adv",l:"c1",en:["only"],tr:"sadece"},
+{w:"minimal",p:"adj",l:"c1",en:["very small"],tr:"minimal"},
+{w:"minimize",p:"verb",l:"c1",en:["to reduce to smallest"],tr:"azaltmak"},
+{w:"mobility",p:"noun",l:"c1",en:["ability to move"],tr:"hareketlilik"},
+{w:"moderate",p:"adj",l:"c1",en:["not extreme"],tr:"ılımlı"},
+{w:"motive",p:"noun",l:"c1",en:["reason for doing"],tr:"sebep"},
+{w:"mutual",p:"adj",l:"c1",en:["shared by people"],tr:"karşılıklı"},
+{w:"neglect",p:"verb",l:"c1",en:["to fail to care for"],tr:"ihmal etmek"},
+{w:"nonetheless",p:"adv",l:"c1",en:["despite that"],tr:"yine de"},
+{w:"notable",p:"adj",l:"c1",en:["deserving notice"],tr:"dikkate değer"},
+{w:"objection",p:"noun",l:"c1",en:["reason for opposing"],tr:"itiraz"},
+{w:"oblige",p:"verb",l:"c1",en:["to force"],tr:"zorunda bırakmak"},
+{w:"outlook",p:"noun",l:"c1",en:["attitude","what is likely"],tr:"bakış açısı"},
+{w:"overlook",p:"verb",l:"c1",en:["to fail to notice"],tr:"gözden kaçırmak"},
+{w:"oversee",p:"verb",l:"c1",en:["to watch over a job"],tr:"denetlemek"},
+{w:"overwhelming",p:"adj",l:"c1",en:["very strong"],tr:"ezici"},
+{w:"parameter",p:"noun",l:"c1",en:["a defining limit"],tr:"parametre"},
+{w:"peak",p:"noun",l:"c1",en:["the top","highest level"],tr:"zirve"},
+{w:"persist",p:"verb",l:"c1",en:["to continue despite difficulty"],tr:"ısrar etmek"},
+{w:"persistent",p:"adj",l:"c1",en:["continuing firmly"],tr:"ısrarcı"},
+{w:"personnel",p:"noun",l:"c1",en:["employed people"],tr:"personel"},
+{w:"portray",p:"verb",l:"c1",en:["to show in particular way"],tr:"betimlemek"},
+{w:"postpone",p:"verb",l:"c1",en:["to delay"],tr:"ertelemek"},
+{w:"precedent",p:"noun",l:"c1",en:["earlier example"],tr:"emsal"},
+{w:"precision",p:"noun",l:"c1",en:["being exact"],tr:"kesinlik"},
+{w:"pregnancy",p:"noun",l:"c1",en:["condition of being pregnant"],tr:"hamilelik"},
+{w:"prejudice",p:"noun",l:"c1",en:["unfair opinion"],tr:"önyargı"},
+{w:"presidential",p:"adj",l:"c1",en:["connected with president"],tr:"başkanlık"},
+{w:"prestigious",p:"adj",l:"c1",en:["respected and admired"],tr:"prestijli"},
+{w:"prevail",p:"verb",l:"c1",en:["to be strongest"],tr:"galip gelmek"},
+{w:"prevention",p:"noun",l:"c1",en:["act of stopping"],tr:"önleme"},
+{w:"privilege",p:"noun",l:"c1",en:["special advantage"],tr:"ayrıcalık"},
+{w:"productive",p:"adj",l:"c1",en:["producing a lot"],tr:"verimli"},
+{w:"productivity",p:"noun",l:"c1",en:["rate of work"],tr:"verimlilik"},
+{w:"profitable",p:"adj",l:"c1",en:["making profit"],tr:"karlı"},
+{w:"profound",p:"adj",l:"c1",en:["very great"],tr:"derin"},
+{w:"prominent",p:"adj",l:"c1",en:["important and well known"],tr:"önemli"},
+{w:"prosperity",p:"noun",l:"c1",en:["state of being successful"],tr:"refah"},
+{w:"protective",p:"adj",l:"c1",en:["giving protection"],tr:"koruyucu"},
+{w:"province",p:"noun",l:"c1",en:["area of country"],tr:"il"},
+{w:"provoke",p:"verb",l:"c1",en:["to make angry"],tr:"kışkırtmak"},
+{w:"query",p:"noun",l:"c1",en:["question"],tr:"sorgu"},
+{w:"quest",p:"noun",l:"c1",en:["long search"],tr:"arayış"},
+{w:"radical",p:"adj",l:"c1",en:["thorough","favouring change"],tr:"radikal"},
+{w:"ranking",p:"noun",l:"c1",en:["position on list"],tr:"sıralama"},
+{w:"ratio",p:"noun",l:"c1",en:["relationship between amounts"],tr:"oran"},
+{w:"rational",p:"adj",l:"c1",en:["sensible"],tr:"rasyonel"},
+{w:"readily",p:"adv",l:"c1",en:["willingly","easily"],tr:"kolayca"},
+{w:"reasoning",p:"noun",l:"c1",en:["thinking to form judgements"],tr:"muhakeme"},
+{w:"rebel",p:"noun/verb",l:"c1",en:["opposes authority"],tr:"isyancı"},
+{w:"recipient",p:"noun",l:"c1",en:["person receiving"],tr:"alıcı"},
+{w:"reflection",p:"noun",l:"c1",en:["image","careful thought"],tr:"yansıma"},
+{w:"reform",p:"noun/verb",l:"c1",en:["change to improve"],tr:"reform"},
+{w:"regardless",p:"adv",l:"c1",en:["despite what is happening"],tr:"ne olursa olsun"},
+{w:"regime",p:"noun",l:"c1",en:["system of government"],tr:"rejim"},
+{w:"rejection",p:"noun",l:"c1",en:["act of refusing"],tr:"ret"},
+{w:"reluctant",p:"adj",l:"c1",en:["not wanting to do"],tr:"gönülsüz"},
+{w:"remains",p:"noun",l:"c1",en:["parts left"],tr:"kalıntılar"},
+{w:"reminder",p:"noun",l:"c1",en:["something that helps remember"],tr:"hatırlatıcı"},
+{w:"removal",p:"noun",l:"c1",en:["act of taking away"],tr:"kaldırma"},
+{w:"render",p:"verb",l:"c1",en:["to cause to be"],tr:"haline getirmek"},
+{w:"renew",p:"verb",l:"c1",en:["to continue further period"],tr:"yenilemek"},
+{w:"renowned",p:"adj",l:"c1",en:["famous for quality"],tr:"ünlü"},
+{w:"replacement",p:"noun",l:"c1",en:["something taking place of another"],tr:"yedek"},
+{w:"representation",p:"noun",l:"c1",en:["act of speaking for"],tr:"temsil"},
+{w:"reproduce",p:"verb",l:"c1",en:["to copy","to have young"],tr:"üremek"},
+{w:"republic",p:"noun",l:"c1",en:["country with elected leaders"],tr:"cumhuriyet"},
+{w:"resemble",p:"verb",l:"c1",en:["to look similar to"],tr:"benzemek"},
+{w:"residence",p:"noun",l:"c1",en:["home"],tr:"ikamet"},
+{w:"residential",p:"adj",l:"c1",en:["where people live"],tr:"ikamet edilen"},
+{w:"resistance",p:"noun",l:"c1",en:["act of opposing"],tr:"direnç"},
+{w:"respectively",p:"adv",l:"c1",en:["in order mentioned"],tr:"sırasıyla"},
+{w:"retreat",p:"verb/noun",l:"c1",en:["to move back"],tr:"geri çekilme"},
+{w:"retrieve",p:"verb",l:"c1",en:["to bring back"],tr:"geri almak"},
+{w:"revenge",p:"noun",l:"c1",en:["harm to punish"],tr:"intikam"},
+{w:"reverse",p:"verb",l:"c1",en:["to change to opposite"],tr:"tersine çevirmek"},
+{w:"revolutionary",p:"adj",l:"c1",en:["involving great change"],tr:"devrimsel"},
+{w:"rifle",p:"noun",l:"c1",en:["long gun"],tr:"tüfek"},
+{w:"ritual",p:"noun",l:"c1",en:["set of actions in order"],tr:"ritüel"},
+{w:"robust",p:"adj",l:"c1",en:["strong"],tr:"sağlam"},
+{w:"ruling",p:"noun",l:"c1",en:["official decision"],tr:"karar"},
+{w:"sacred",p:"adj",l:"c1",en:["connected with God"],tr:"kutsal"},
+{w:"sacrifice",p:"noun/verb",l:"c1",en:["giving up something"],tr:"fedakarlık"},
+{w:"sake",p:"noun",l:"c1",en:["for the purpose of"],tr:"hatır"},
+{w:"scope",p:"noun",l:"c1",en:["range a subject covers"],tr:"kapsam"},
+{w:"seemingly",p:"adv",l:"c1",en:["appearing to be true"],tr:"görünüşe göre"},
+{w:"segment",p:"noun",l:"c1",en:["a part"],tr:"kısım"},
+{w:"seize",p:"verb",l:"c1",en:["to take quickly"],tr:"ele geçirmek"},
+{w:"seldom",p:"adv",l:"c1",en:["rarely"],tr:"nadiren"},
+{w:"selective",p:"adj",l:"c1",en:["careful in choosing"],tr:"seçici"},
+{w:"senator",p:"noun",l:"c1",en:["member of senate"],tr:"senatör"},
+{w:"sensitivity",p:"noun",l:"c1",en:["being easily hurt"],tr:"hassasiyet"},
+{w:"separation",p:"noun",l:"c1",en:["act of moving apart"],tr:"ayrılma"},
+{w:"settlement",p:"noun",l:"c1",en:["group of homes","agreement"],tr:"yerleşim"},
+{w:"shareholder",p:"noun",l:"c1",en:["owner of company part"],tr:"hissedar"},
+{w:"simulate",p:"verb",l:"c1",en:["to imitate process"],tr:"simüle etmek"},
+{w:"simultaneously",p:"adv",l:"c1",en:["at the same time"],tr:"aynı anda"},
+{w:"situated",p:"adj",l:"c1",en:["in particular place"],tr:"bulunan"},
+{w:"slavery",p:"noun",l:"c1",en:["practice of owning slaves"],tr:"kölelik"},
+{w:"socialist",p:"adj",l:"c1",en:["supporting socialism"],tr:"sosyalist"},
+{w:"sole",p:"adj",l:"c1",en:["only"],tr:"tek"},
+{w:"solely",p:"adv",l:"c1",en:["only"],tr:"sadece"},
+{w:"spectrum",p:"noun",l:"c1",en:["range of colours","range"],tr:"spektrum"},
+{w:"sphere",p:"noun",l:"c1",en:["round shape","area"],tr:"küre"},
+{w:"squad",p:"noun",l:"c1",en:["small group"],tr:"takım"},
+{w:"stability",p:"noun",l:"c1",en:["state of being steady"],tr:"istikrar"},
+{w:"standing",p:"noun",l:"c1",en:["reputation"],tr:"itibar"},
+{w:"statistical",p:"adj",l:"c1",en:["connected with statistics"],tr:"istatistiksel"},
+{w:"stem",p:"noun",l:"c1",en:["main stalk","source"],tr:"sap"},
+{w:"stereotype",p:"noun",l:"c1",en:["fixed idea about a type"],tr:"stereotip"},
+{w:"storage",p:"noun",l:"c1",en:["keeping of things"],tr:"depolama"},
+{w:"straightforward",p:"adj",l:"c1",en:["simple"],tr:"doğrudan"},
+{w:"strain",p:"noun",l:"c1",en:["great worry","physical injury"],tr:"baskı"},
+{w:"strategic",p:"adj",l:"c1",en:["done as part of a plan"],tr:"stratejik"},
+{w:"strive",p:"verb",l:"c1",en:["to try very hard"],tr:"çaba göstermek"},
+{w:"structural",p:"adj",l:"c1",en:["connected with structure"],tr:"yapısal"},
+{w:"substantial",p:"adj",l:"c1",en:["large in amount"],tr:"önemli"},
+{w:"substantially",p:"adv",l:"c1",en:["to large degree"],tr:"önemli ölçüde"},
+{w:"substitute",p:"noun/verb",l:"c1",en:["replacement","to use instead"],tr:"yedek"},
+{w:"subtle",p:"adj",l:"c1",en:["not obvious"],tr:"ince"},
+{w:"suicide",p:"noun",l:"c1",en:["killing oneself"],tr:"intihar"},
+{w:"summit",p:"noun",l:"c1",en:["top of mountain","leaders meeting"],tr:"zirve"},
+{w:"superior",p:"adj",l:"c1",en:["better than others"],tr:"üstün"},
+{w:"supportive",p:"adj",l:"c1",en:["giving help"],tr:"destekleyici"},
+{w:"suppress",p:"verb",l:"c1",en:["to stop by force"],tr:"bastırmak"},
+{w:"supreme",p:"adj",l:"c1",en:["highest in rank"],tr:"üstün"},
+{w:"suspicion",p:"noun",l:"c1",en:["feeling something is true"],tr:"şüphe"},
+{w:"suspicious",p:"adj",l:"c1",en:["making you think wrong"],tr:"şüpheli"},
+{w:"sustain",p:"verb",l:"c1",en:["to make continue"],tr:"sürdürmek"},
+{w:"symbolic",p:"adj",l:"c1",en:["representing something else"],tr:"sembolik"},
+{w:"systematic",p:"adj",l:"c1",en:["done in organized way"],tr:"sistematik"},
+{w:"timber",p:"noun",l:"c1",en:["wood used for building"],tr:"kereste"},
+{w:"tobacco",p:"noun",l:"c1",en:["the dried leaves used to make cigarettes"],tr:"tütün"},
+{w:"tolerance",p:"noun",l:"c1",en:["willingness to accept different ideas","ability to resist something"],tr:"hoşgörü"},
+{w:"tolerate",p:"verb",l:"c1",en:["to accept something you dislike","to endure"],tr:"tolere etmek, hoş görmek"},
+{w:"toxic",p:"adj",l:"c1",en:["poisonous","extremely unpleasant"],tr:"zehirli, toksik"},
+{w:"transaction",p:"noun",l:"c1",en:["a business deal involving money"],tr:"işlem"},
+{w:"transformation",p:"noun",l:"c1",en:["a complete change"],tr:"dönüşüm"},
+{w:"transmission",p:"noun",l:"c1",en:["the act of sending something","a radio or TV broadcast"],tr:"iletim, yayın"},
+{w:"transparent",p:"adj",l:"c1",en:["able to be seen through","open and honest"],tr:"şeffaf"},
+{w:"trauma",p:"noun",l:"c1",en:["a shocking or upsetting experience","physical injury"],tr:"travma"},
+{w:"treaty",p:"noun",l:"c1",en:["a formal agreement between countries"],tr:"antlaşma"},
+{w:"tremendous",p:"adj",l:"c1",en:["very great in amount or degree","extremely good"],tr:"muazzam"},
+{w:"tribal",p:"adj",l:"c1",en:["connected with a tribe"],tr:"kabilesel"},
+{w:"triumph",p:"noun",l:"c1",en:["a great victory or achievement"],tr:"zafer"},
+{w:"underlying",p:"adj",l:"c1",en:["important but hidden; basic"],tr:"altında yatan"},
+{w:"undermine",p:"verb",l:"c1",en:["to make something weaker gradually"],tr:"baltalamak"},
+{w:"undoubtedly",p:"adv",l:"c1",en:["certainly; without doubt"],tr:"şüphesiz"},
+{w:"unify",p:"verb",l:"c1",en:["to bring together as a single unit"],tr:"birleştirmek"},
+{w:"unprecedented",p:"adj",l:"c1",en:["never having happened before"],tr:"emsalsiz"},
+{w:"unveil",p:"verb",l:"c1",en:["to show or introduce for the first time","to remove a covering"],tr:"tanıtmak, perdesini açmak"},
+{w:"upcoming",p:"adj",l:"c1",en:["happening soon"],tr:"yaklaşan"},
+{w:"upgrade",p:"verb/noun",l:"c1",en:["to improve to a higher standard","an improvement"],tr:"yükseltmek"},
+{w:"uphold",p:"verb",l:"c1",en:["to support a decision or law","to maintain"],tr:"desteklemek, korumak"},
+{w:"utility",p:"noun",l:"c1",en:["a service like gas or water","usefulness"],tr:"kamu hizmeti, yararlılık"},
+{w:"utilize",p:"verb",l:"c1",en:["to use something in an effective way"],tr:"kullanmak, yararlanmak"},
+{w:"utterly",p:"adv",l:"c1",en:["completely; totally"],tr:"tamamen"},
+{w:"vague",p:"adj",l:"c1",en:["not clear or exact"],tr:"belirsiz, muğlak"},
+{w:"validity",p:"noun",l:"c1",en:["the quality of being acceptable or true"],tr:"geçerlilik"},
+{w:"variable",p:"noun/adj",l:"c1",en:["something that changes","not constant"],tr:"değişken"},
+{w:"varied",p:"adj",l:"c1",en:["of many different types"],tr:"çeşitli"},
+{w:"venture",p:"noun/verb",l:"c1",en:["a new project involving risk","to go somewhere dangerous"],tr:"girişim"},
+{w:"verbal",p:"adj",l:"c1",en:["connected with words, especially spoken"],tr:"sözel"},
+{w:"verdict",p:"noun",l:"c1",en:["a decision in a court","a judgement"],tr:"karar, hüküm"},
+{w:"verify",p:"verb",l:"c1",en:["to prove or check something is true"],tr:"doğrulamak"},
+{w:"versus",p:"prep",l:"c1",en:["used to compare two opposing things"],tr:"karşı, karşısında"},
+{w:"veteran",p:"noun",l:"c1",en:["a person with long experience","a former soldier"],tr:"eski asker, veteran"},
+{w:"viable",p:"adj",l:"c1",en:["able to work successfully; practical"],tr:"uygulanabilir"},
+{w:"vibrant",p:"adj",l:"c1",en:["full of energy and life","(colour) bright"],tr:"canlı"},
+{w:"vicious",p:"adj",l:"c1",en:["violent and cruel","severe in effect"],tr:"vahşi, zalim"},
+{w:"violate",p:"verb",l:"c1",en:["to break a rule or agreement","to disturb"],tr:"ihlal etmek"},
+{w:"violation",p:"noun",l:"c1",en:["an act of breaking a rule or law"],tr:"ihlal"},
+{w:"virtue",p:"noun",l:"c1",en:["a good moral quality","an advantage"],tr:"erdem"},
+{w:"vocal",p:"adj",l:"c1",en:["connected with the voice","expressing opinions strongly"],tr:"vokal, sesli"},
+{w:"vulnerable",p:"adj",l:"c1",en:["easily hurt physically or emotionally","exposed to danger"],tr:"savunmasız"},
+{w:"weaken",p:"verb",l:"c1",en:["to make or become less strong"],tr:"zayıflatmak"},
+{w:"well-being",p:"noun",l:"c1",en:["the state of being healthy and happy"],tr:"refah"},
+{w:"whatsoever",p:"adv",l:"c1",en:["at all (used for emphasis)"],tr:"hiç"},
+{w:"whereby",p:"adv",l:"c1",en:["by which; according to which"],tr:"bununla"},
+{w:"wholly",p:"adv",l:"c1",en:["completely; totally"],tr:"tamamen"},
+{w:"widen",p:"verb",l:"c1",en:["to make wider","to include more"],tr:"genişletmek"},
+{w:"width",p:"noun",l:"c1",en:["the measurement from one side to the other"],tr:"genişlik"},
+{w:"willingness",p:"noun",l:"c1",en:["the quality of being ready and happy to do something"],tr:"isteklilik"},
+{w:"withdrawal",p:"noun",l:"c1",en:["the act of moving back","taking money from an account"],tr:"geri çekilme, para çekme"},
+{w:"workout",p:"noun",l:"c1",en:["a period of physical exercise"],tr:"egzersiz"},
+{w:"worship",p:"verb/noun",l:"c1",en:["to show respect for a god","great admiration"],tr:"ibadet etmek, tapmak"},
+{w:"worthwhile",p:"adj",l:"c1",en:["worth the time or effort"],tr:"değerli, zahmete değer"},
+{w:"worthy",p:"adj",l:"c1",en:["deserving respect or support"],tr:"layık"},
+{w:"yield",p:"verb/noun",l:"c1",en:["to produce a result or profit","to give way under pressure","the amount produced"],tr:"vermek, ürün, teslim olmak"},
+{w:"youngster",p:"noun",l:"c1",en:["a young person; a child"],tr:"genç"}
+];
+
+let state={view:'flashcard',pool:VOCAB.slice(),fcIdx:0,flipped:false,quizQ:null,quizScore:0,quizTotal:0,quizStreak:0};
+
+function init(){
+  document.getElementById('totalCount').textContent=VOCAB.length;
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+  document.getElementById('searchInput').addEventListener('input',renderBrowse);
+  document.addEventListener('keydown',handleKeys);
+  renderFlashcard();
+}
+
+function switchView(v){
+  state.view=v;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById(v+'View').classList.add('active');
+  document.getElementById('searchInput').style.display=v==='browse'?'block':'none';
+  if(v==='flashcard')renderFlashcard();
+  if(v==='quiz')nextQuestion();
+  if(v==='browse')renderBrowse();
+}
+
+function renderFlashcard(){
+  if(!state.pool.length)return;
+  const w=state.pool[state.fcIdx];
+  document.getElementById('fcWord').textContent=w.w;
+  document.getElementById('fcPos').textContent=w.p;
+  const defs=w.en.map(d=>'<div class="def">'+d+'</div>').join('')+'<div class="tr">'+w.tr+'</div>';
+  document.getElementById('fcDefs').innerHTML=defs;
+  document.getElementById('fcProgress').textContent=(state.fcIdx+1)+' / '+state.pool.length;
+  state.flipped=false;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+
+function flipCard(){
+  state.flipped=!state.flipped;
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextCard(e){if(e)e.stopPropagation();state.fcIdx=(state.fcIdx+1)%state.pool.length;renderFlashcard();}
+function prevCard(e){if(e)e.stopPropagation();state.fcIdx=(state.fcIdx-1+state.pool.length)%state.pool.length;renderFlashcard();}
+function shuffleCards(e){if(e)e.stopPropagation();state.pool.sort(()=>Math.random()-0.5);state.fcIdx=0;renderFlashcard();}
+function markHard(e){if(e)e.stopPropagation();const w=state.pool.splice(state.fcIdx,1)[0];state.pool.push(w);state.pool.push(w);if(state.fcIdx>=state.pool.length)state.fcIdx=0;renderFlashcard();}
+
+function nextQuestion(){
+  if(!state.pool.length)return;
+  document.getElementById('quizFeedback').classList.remove('show');
+  document.getElementById('quizNextWrap').style.display='none';
+  const correct=state.pool[Math.floor(Math.random()*state.pool.length)];
+  const wrongPool=VOCAB.filter(w=>w.w!==correct.w);
+  const wrongs=[];
+  while(wrongs.length<3){
+    const c=wrongPool[Math.floor(Math.random()*wrongPool.length)];
+    if(!wrongs.find(x=>x.w===c.w))wrongs.push(c);
+  }
+  const opts=[correct,...wrongs].sort(()=>Math.random()-0.5);
+  state.quizQ={correct:correct,opts:opts};
+  document.getElementById('quizNum').textContent='QUESTION '+(state.quizTotal+1);
+  document.getElementById('quizWord').textContent=correct.w;
+  document.getElementById('quizPos').textContent=correct.p+' · C1';
+  const optHtml=opts.map((o,i)=>'<button class="quiz-option" data-w="'+o.w+'" onclick="answerQuiz(this)"><span class="letter">'+'ABCD'[i]+'</span><span>'+o.en[0]+'</span></button>').join('');
+  document.getElementById('quizOptions').innerHTML=optHtml;
+}
+
+function answerQuiz(btn){
+  const chosen=btn.dataset.w;
+  const correct=state.quizQ.correct;
+  state.quizTotal++;
+  document.querySelectorAll('.quiz-option').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.w===correct.w)b.classList.add('correct');
+    else if(b.dataset.w===chosen)b.classList.add('wrong');
+  });
+  if(chosen===correct.w){
+    state.quizScore++;
+    state.quizStreak++;
+  }else{
+    state.quizStreak=0;
+  }
+  document.getElementById('quizScore').textContent=state.quizScore+'/'+state.quizTotal;
+  document.getElementById('quizStreak').textContent=state.quizStreak;
+  const fb=document.getElementById('quizFeedback');
+  fb.innerHTML='<strong>'+correct.w+'</strong> · '+correct.en.join(' / ')+'<div class="tr-line">TR · '+correct.tr+'</div>';
+  fb.classList.add('show');
+  document.getElementById('quizNextWrap').style.display='flex';
+}
+
+function renderBrowse(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  let items=state.pool;
+  if(q)items=items.filter(w=>w.w.toLowerCase().includes(q)||w.tr.toLowerCase().includes(q));
+  if(!items.length){
+    document.getElementById('browseGrid').innerHTML='<div class="empty" style="grid-column:1/-1">No words found</div>';
+    return;
+  }
+  const html=items.map(w=>'<div class="browse-item"><div class="w">'+w.w+'</div><div class="meta"><span class="lvl">C1</span> · '+w.p+'</div><div class="def-preview">'+w.en[0]+'</div><div class="tr-preview">'+w.tr+'</div></div>').join('');
+  document.getElementById('browseGrid').innerHTML=html;
+}
+
+function handleKeys(e){
+  if(e.target.tagName==='INPUT')return;
+  if(state.view==='flashcard'){
+    if(e.key===' '){e.preventDefault();flipCard();}
+    else if(e.key==='ArrowRight')nextCard();
+    else if(e.key==='ArrowLeft')prevCard();
+    else if(e.key==='h'||e.key==='H')markHard();
+    else if(e.key==='s'||e.key==='S')shuffleCards();
+  }else if(state.view==='quiz'){
+    if(['a','b','c','d','A','B','C','D'].includes(e.key)){
+      const idx={a:0,b:1,c:2,d:3,A:0,B:1,C:2,D:3}[e.key];
+      const btn=document.querySelectorAll('.quiz-option')[idx];
+      if(btn&&!btn.disabled)btn.click();
+    }else if(e.key==='Enter'&&document.getElementById('quizNextWrap').style.display==='flex'){
+      nextQuestion();
+    }
+  }
+}
+
+init();
+</script>
+</body>
+</html>
